@@ -1,8 +1,14 @@
 # Production operations
 
-Default deployment: one Render free worker, existing Vercel frontend, normal API
-sleep. Phase 9 adds optional Postgres connectivity.
-No uptime ping is configured to keep the service awake. An on-demand probe wakes it.
+The portfolio uses one Render free worker and a Vercel frontend. Phase 9 adds
+optional Postgres connectivity.
+
+Once enabled on the default branch, the **Portfolio API uptime** GitHub Actions
+workflow checks `GET /api/health` every ten minutes from 09:00 through 17:50
+in Asia/Kolkata every day, including Sunday. A run fails for an HTTP error or an
+assistant that reports it cannot serve live answers. GitHub can delay scheduled
+runs, so the API can still sleep between checks. To pause it, select the workflow
+under **Actions** and choose **Disable workflow**.
 
 ## Phase 9 database setup
 
