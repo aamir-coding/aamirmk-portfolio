@@ -1,0 +1,34 @@
+name: Portfolio API uptime
+
+on:
+  schedule:
+    - cron: '*/10 9-17 * * *'
+      timezone: Asia/Kolkata
+
+permissions: {}
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check the portfolio API during Indian business hours
+        shell: python
+        env:
+          TZ: Asia/Kolkata
+        run: |
+          import json
+          from datetime import datetime
+          from urllib.request import urlopen
+
+          # Scheduled jobs can start late. TZ sets local time on the Linux runner.
+          now = datetime.now()
+          if not 9 <= now.hour < 18:
+              print("Outside the monitoring window.")
+              raise SystemExit(0)
+
+          with urlopen("https://aamirmk-portfolio-mlr4.onrender.com/api/health", timeout=90) as response:
+              health = json.load(response)
+          if health.get("ready") is not True or health.get("assistant_state") != "ready":
+              raise SystemExit("Portfolio API responded but live answers are unavailable.")
+          print("Portfolio API is ready.")
